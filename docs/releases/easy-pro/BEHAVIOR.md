@@ -26,6 +26,10 @@ Follow a workout MUST retain ordered warm-up/main/cool-down, instructions, sugge
 
 Starting an exercise MUST create or append to one freestyle workout session without routine/program construction. The first committed exercise starts the workout and its exercise clock. Subsequent exercises append in stable order under that same session. Session-exercise identity is unique even when the same catalog exercise is used twice. A quick-start launch must not auto-create planned strength rows and then count them as performed.
 
+#### First-exercise selection and recovery clarification
+
+The Gym freestyle launcher offers both a catalog picker and an unnamed start. Selecting an exercise only prepares the selection; an explicit Start commits the session and begins the interval. Canceling selection creates no session. The launcher lists unfinished sessions with a direct resume action, including conflicts that appeared after the screen opened; it must not create a replacement automatically. Resuming a freestyle session from Today or Gym returns to the freestyle exercise or between-exercises state without changing persisted timing. Guided and standalone active sessions retain their existing destinations. Older or ambiguous records must not be silently reclassified as freestyle.
+
 ### EP-R06 — Unknown exercise is a valid start
 
 Start unnamed exercise MUST create a session-local generic exercise with a stable identity and readable snapshot. Naming it later changes only that entry unless the user explicitly chooses a catalog operation. Creating a catalog exercise is optional. Blank/whitespace-only edits retain the generic label; no raw user text becomes a route, query, identifier or executable content.
