@@ -52,7 +52,7 @@ struct RoutineItemEditorScreen: View {
 
             Section(AppFormatting.localized("Insights")) {
                 if let ex = item.exercise {
-                    ExerciseInsightsSectionView(exerciseId: ex.id, exerciseName: ExerciseLocalizationService.displayName(for: ex))
+                    ExerciseInsightsSectionView(exerciseId: ex.id, exerciseName: ExerciseLocalizationService.displayName(for: ex), trackingStyle: item.trackingStyle)
                 } else {
                     ContentUnavailableView(AppFormatting.localized("No exercise selected"),
                         systemImage: "dumbbell",
