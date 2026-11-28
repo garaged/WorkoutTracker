@@ -114,6 +114,55 @@ final class EasyProQuickStartSmokeUITests: XCTestCase {
         XCTAssertTrue(app.el("GymFreestyle.FinishExercise").exists)
     }
 
+    func testFreestyleWorkoutControlsAndCompletedSummary() {
+        let app = easyApp()
+        app.launch()
+        let gym = app.el("Easy.Home.GymFreestyle")
+        XCTAssertTrue(gym.waitForExistence(timeout: 6))
+        gym.tap()
+        let start = app.el("GymFreestyle.StartUnnamed")
+        XCTAssertTrue(start.waitForExistence(timeout: 4))
+        start.tap()
+        XCTAssertTrue(app.el("GymFreestyle.Session.Screen").waitForExistence(timeout: 6))
+
+        let pause = app.el("GymFreestyle.PauseWorkout")
+        if !pause.waitForExistence(timeout: 4) {
+            attachUITestDebug(app, name: "EasyPro_FreestylePauseMissing")
+        }
+        XCTAssertTrue(pause.exists)
+        pause.tap()
+        let resume = app.el("GymFreestyle.ResumeWorkout")
+        XCTAssertTrue(resume.waitForExistence(timeout: 4))
+        resume.tap()
+
+        let finishExercise = app.el("GymFreestyle.FinishExercise")
+        XCTAssertTrue(finishExercise.waitForExistence(timeout: 4))
+        finishExercise.tap()
+        let picker = app.el("ExercisePicker.Screen")
+        XCTAssertTrue(picker.waitForExistence(timeout: 4))
+        app.buttons["Close"].tap()
+        XCTAssertTrue(app.el("GymFreestyle.CompletedList").waitForExistence(timeout: 4))
+
+        let another = app.el("GymFreestyle.StartAnotherUnnamed")
+        XCTAssertTrue(another.waitForExistence(timeout: 4))
+        another.tap()
+        XCTAssertTrue(app.el("GymFreestyle.FinishExercise").waitForExistence(timeout: 4))
+
+        let finishWorkout = app.el("GymFreestyle.FinishWorkout")
+        XCTAssertTrue(finishWorkout.waitForExistence(timeout: 4))
+        finishWorkout.tap()
+        let confirm = app.el("GymFreestyle.ConfirmFinishWorkout")
+        XCTAssertTrue(confirm.waitForExistence(timeout: 4))
+        confirm.tap()
+        let summary = app.el("GymFreestyle.WorkoutSummary")
+        if !summary.waitForExistence(timeout: 6) {
+            attachUITestDebug(app, name: "EasyPro_FreestyleSummaryMissing")
+        }
+        XCTAssertTrue(summary.exists)
+        XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "GymFreestyle.SummaryExercise").count, 2)
+        XCTAssertFalse(app.el("GymFreestyle.FinishWorkout").exists)
+    }
+
     func testEasyTimerPauseResumeAndFinishExposeCommittedState() {
         let app = easyApp()
         app.launch()
