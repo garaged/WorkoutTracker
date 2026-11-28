@@ -163,6 +163,46 @@ final class EasyProQuickStartSmokeUITests: XCTestCase {
         XCTAssertFalse(app.el("GymFreestyle.FinishWorkout").exists)
     }
 
+    func testFreestyleCatalogChoiceRequiresExplicitStart() {
+        let app = UITestLaunch.app(
+            start: "home", reset: true, seed: true,
+            extraEnv: ["UITESTS_EASY_MODE": "1", "UITESTS_FREESTYLE_CATALOG": "1"]
+        )
+        app.launch()
+        let gym = app.el("Easy.Home.GymFreestyle")
+        XCTAssertTrue(gym.waitForExistence(timeout: 6))
+        gym.tap()
+        let choose = app.el("GymFreestyle.ChooseFirst")
+        XCTAssertTrue(choose.waitForExistence(timeout: 4))
+        choose.tap()
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 6))
+        search.tap()
+        search.typeText("UITest Row Machine")
+        let row = app.staticTexts["UITest Row Machine"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 6))
+        row.tap()
+        let start = app.el("GymFreestyle.StartSelected")
+        XCTAssertTrue(start.waitForExistence(timeout: 6))
+        XCTAssertFalse(app.el("GymFreestyle.Session.Screen").exists)
+        start.tap()
+        XCTAssertTrue(app.el("GymFreestyle.FinishExercise").waitForExistence(timeout: 6))
+        app.el("GymFreestyle.FinishExercise").tap()
+        let nextSearch = app.searchFields.firstMatch
+        XCTAssertTrue(nextSearch.waitForExistence(timeout: 6))
+        nextSearch.tap()
+        nextSearch.typeText("UITest Row Machine")
+        let nextRow = app.staticTexts["UITest Row Machine"].firstMatch
+        XCTAssertTrue(nextRow.waitForExistence(timeout: 6))
+        nextRow.tap()
+        let startNext = app.el("GymFreestyle.StartSelectedNext")
+        XCTAssertTrue(startNext.waitForExistence(timeout: 6))
+        XCTAssertTrue(app.staticTexts["Exercise finished"].exists)
+        XCTAssertFalse(app.el("GymFreestyle.FinishExercise").exists)
+        startNext.tap()
+        XCTAssertTrue(app.el("GymFreestyle.FinishExercise").waitForExistence(timeout: 6))
+    }
+
     func testEasyTimerPauseResumeAndFinishExposeCommittedState() {
         let app = easyApp()
         app.launch()

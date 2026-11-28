@@ -1,6 +1,234 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "easy.home.freestyle.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Gym freestyle" } },
+        "es-MX" : { "stringUnit" : { "state" : "translated", "value" : "Gimnasio libre" } }
+      }
+    },
+    "easy.freestyle.intro" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Start with the machine in front of you. You can add details later." } },
+        "es-MX" : { "stringUnit" : { "state" : "translated", "value" : "Empieza con la máquina que tienes enfrente. Puedes agregar detalles después." } }
+      }
+    },
+    "easy.freestyle.active.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Active workouts" } },
+        "es-MX" : { "stringUnit" : { "state" : "translated", "value" : "Entrenamientos activos" } }
+      }
+    },
+    "easy.freestyle.active.help" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Resume or finish an active workout before starting another." } },
+        "es-MX" : { "stringUnit" : { "state" : "translated", "value" : "Reanuda o termina un entrenamiento activo antes de iniciar otro." } }
+      }
+    },
+    "easy.freestyle.resume" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Resume workout" } },
+        "es-MX" : { "stringUnit" : { "state" : "translated", "value" : "Reanudar entrenamiento" } }
+      }
+    },
+    "easy.freestyle.choose_first" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Choose an exercise" } },
+        "es-MX" : { "stringUnit" : { "state" : "translated", "value" : "Elegir ejercicio" } }
+      }
+    },
+    "easy.freestyle.start_selected" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Start selected exercise" } },
+        "es-MX" : { "stringUnit" : { "state" : "translated", "value" : "Iniciar ejercicio seleccionado" } }
+      }
+    },
+    "easy.freestyle.start_unnamed" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Start unnamed exercise" } },
+        "es-MX" : { "stringUnit" : { "state" : "translated", "value" : "Iniciar ejercicio sin nombre" } }
+      }
+    },
+    "easy.freestyle.start_unnamed.help" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "This starts a duration-only exercise. It does not add sets, weight, reps, or a personal record." } },
+        "es-MX" : { "stringUnit" : { "state" : "translated", "value" : "Inicia un ejercicio de solo duración. No agrega series, peso, repeticiones ni récords personales." } }
+      }
+    },
+    "easy.freestyle.generic_name" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Unnamed exercise" } },
+        "es-MX" : { "stringUnit" : { "state" : "translated", "value" : "Ejercicio sin nombre" } }
+      }
+    },
+    "easy.freestyle.session_name" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Freestyle workout" } },
+        "es-MX" : { "stringUnit" : { "state" : "translated", "value" : "Entrenamiento libre" } }
+      }
+    },
+    "easy.freestyle.unavailable" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Cannot start exercise" } },
+        "es-MX" : { "stringUnit" : { "state" : "translated", "value" : "No se puede iniciar el ejercicio" } }
+      }
+    },
+    "easy.freestyle.active_conflict" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "An active workout was found. Return here to resume it." } },
+        "es-MX" : { "stringUnit" : { "state" : "translated", "value" : "Se encontró un entrenamiento activo. Vuelve aquí para reanudarlo." } }
+      }
+    },
+    "easy.freestyle.save_failed" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The exercise was not saved. Please try again." } },
+        "es-MX" : { "stringUnit" : { "state" : "translated", "value" : "No se guardó el ejercicio. Inténtalo de nuevo." } }
+      }
+    },
+    "easy.freestyle.next.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Choose next exercise" } },
+        "es-MX" : { "stringUnit" : { "state" : "translated", "value" : "Elegir siguiente ejercicio" } }
+      }
+    },
+    "easy.freestyle.workout_time" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Workout time" } },
+        "es-MX" : { "stringUnit" : { "state" : "translated", "value" : "Tiempo de entrenamiento" } }
+      }
+    },
+    "easy.freestyle.elapsed" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Exercise time" } },
+        "es-MX" : { "stringUnit" : { "state" : "translated", "value" : "Tiempo de ejercicio" } }
+      }
+    },
+    "easy.freestyle.paused" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Workout paused" } },
+        "es-MX" : { "stringUnit" : { "state" : "translated", "value" : "Entrenamiento pausado" } }
+      }
+    },
+    "easy.freestyle.exercise_finished" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Exercise finished" } },
+        "es-MX" : { "stringUnit" : { "state" : "translated", "value" : "Ejercicio terminado" } }
+      }
+    },
+    "easy.freestyle.finished.detail" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No sets or metrics were added. Choose what to do next when you are ready." } },
+        "es-MX" : { "stringUnit" : { "state" : "translated", "value" : "No se agregaron series ni mediciones. Elige qué hacer cuando estés listo." } }
+      }
+    },
+    "easy.freestyle.choose_next" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Choose next exercise" } },
+        "es-MX" : { "stringUnit" : { "state" : "translated", "value" : "Elegir siguiente ejercicio" } }
+      }
+    },
+    "easy.freestyle.start_selected_next" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Start selected exercise" } },
+        "es-MX" : { "stringUnit" : { "state" : "translated", "value" : "Iniciar ejercicio seleccionado" } }
+      }
+    },
+    "easy.freestyle.start_another_unnamed" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Start another unnamed exercise" } },
+        "es-MX" : { "stringUnit" : { "state" : "translated", "value" : "Iniciar otro ejercicio sin nombre" } }
+      }
+    },
+    "easy.freestyle.duration_only" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Duration only — no sets, reps, weight, or rest are being recorded." } },
+        "es-MX" : { "stringUnit" : { "state" : "translated", "value" : "Solo duración: no se registran series, repeticiones, peso ni descansos." } }
+      }
+    },
+    "easy.freestyle.finish_exercise" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Finish exercise" } },
+        "es-MX" : { "stringUnit" : { "state" : "translated", "value" : "Terminar ejercicio" } }
+      }
+    },
+    "easy.freestyle.pause_workout" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Pause workout" } },
+        "es-MX" : { "stringUnit" : { "state" : "translated", "value" : "Pausar entrenamiento" } }
+      }
+    },
+    "easy.freestyle.resume_workout" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Resume workout" } },
+        "es-MX" : { "stringUnit" : { "state" : "translated", "value" : "Reanudar entrenamiento" } }
+      }
+    },
+    "easy.freestyle.finish_workout.action" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Finish workout" } },
+        "es-MX" : { "stringUnit" : { "state" : "translated", "value" : "Terminar entrenamiento" } }
+      }
+    },
+    "easy.freestyle.finish_workout.confirm_title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Finish this workout?" } },
+        "es-MX" : { "stringUnit" : { "state" : "translated", "value" : "¿Terminar este entrenamiento?" } }
+      }
+    },
+    "easy.freestyle.finish_workout.active_message" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "This also finishes the current exercise and saves the workout." } },
+        "es-MX" : { "stringUnit" : { "state" : "translated", "value" : "Esto también termina el ejercicio actual y guarda el entrenamiento." } }
+      }
+    },
+    "easy.freestyle.finish_workout.between_message" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Your completed exercises will be saved." } },
+        "es-MX" : { "stringUnit" : { "state" : "translated", "value" : "Se guardarán tus ejercicios terminados." } }
+      }
+    },
+    "easy.freestyle.summary.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Workout completed" } },
+        "es-MX" : { "stringUnit" : { "state" : "translated", "value" : "Entrenamiento terminado" } }
+      }
+    },
+    "easy.freestyle.summary.timing_help" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Workout time includes time between exercises." } },
+        "es-MX" : { "stringUnit" : { "state" : "translated", "value" : "El tiempo de entrenamiento incluye el tiempo entre ejercicios." } }
+      }
+    },
+    "easy.freestyle.completed_exercises" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Completed exercises" } },
+        "es-MX" : { "stringUnit" : { "state" : "translated", "value" : "Ejercicios terminados" } }
+      }
+    },
+    "easy.freestyle.duration_unknown" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Duration unavailable" } },
+        "es-MX" : { "stringUnit" : { "state" : "translated", "value" : "Duración no disponible" } }
+      }
+    },
+    "easy.freestyle.operation_failed" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Your workout could not be updated. Please try again." } },
+        "es-MX" : { "stringUnit" : { "state" : "translated", "value" : "No se pudo actualizar tu entrenamiento. Inténtalo de nuevo." } }
+      }
+    },
+    "easy.freestyle.recovery.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Exercise unavailable" } },
+        "es-MX" : { "stringUnit" : { "state" : "translated", "value" : "Ejercicio no disponible" } }
+      }
+    },
+    "easy.freestyle.recovery.message" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Return to Today and try starting the exercise again." } },
+        "es-MX" : { "stringUnit" : { "state" : "translated", "value" : "Vuelve a Hoy e intenta iniciar el ejercicio de nuevo." } }
+      }
+    },
     "" : {
       "localizations" : {
         "en" : {

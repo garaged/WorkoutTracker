@@ -275,20 +275,32 @@ struct GymFreestyleLauncherScreen: View {
 struct GymFreestyleSessionScreen: View {
     let session: WorkoutSession
     @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
     @State private var showNextExercisePicker = false
+    @State private var selectedNextExercise: Exercise?
+    @State private var showFinishWorkout = false
     @State private var errorMessage: String?
 
     private var orderedExercises: [WorkoutSessionExercise] {
-        session.exercises.sorted { $0.order < $1.order }
+        session.exercises.sorted {
+            if $0.order != $1.order { return $0.order < $1.order }
+            return $0.id.uuidString < $1.id.uuidString
+        }
     }
 
-    private var displayedExercise: WorkoutSessionExercise? {
-        orderedExercises.last(where: { $0.freestyleEndedAt == nil }) ?? orderedExercises.last
+    private var completedExercises: [WorkoutSessionExercise] {
+        orderedExercises.filter { $0.freestyleEndedAt != nil }
+    }
+
+    private var activeExercise: WorkoutSessionExercise? {
+        orderedExercises.last(where: { $0.freestyleEndedAt == nil })
     }
 
     var body: some View {
         Group {
-            if let exercise = displayedExercise {
+            if session.status == .completed {
+                summary
+            } else if let exercise = activeExercise ?? orderedExercises.last {
                 sessionContent(exercise: exercise)
             } else {
                 ContentUnavailableView(
@@ -301,8 +313,24 @@ struct GymFreestyleSessionScreen: View {
         .navigationTitle(String(localized: "easy.home.freestyle.title", defaultValue: "Gym freestyle"))
         .sheet(isPresented: $showNextExercisePicker) {
             ExercisePickerSheet(title: String(localized: "easy.freestyle.next.title", defaultValue: "Choose next exercise")) { selected in
-                guard let selected else { return }
-                startNextExercise(catalogExercise: selected)
+                if let selected { selectedNextExercise = selected }
+            }
+        }
+        .confirmationDialog(
+            String(localized: "easy.freestyle.finish_workout.confirm_title", defaultValue: "Finish this workout?"),
+            isPresented: $showFinishWorkout,
+            titleVisibility: .visible
+        ) {
+            Button(String(localized: "easy.freestyle.finish_workout.action", defaultValue: "Finish workout")) {
+                finishWorkout()
+            }
+            .accessibilityIdentifier("GymFreestyle.ConfirmFinishWorkout")
+            Button(String(localized: "common.cancel", defaultValue: "Cancel"), role: .cancel) {}
+        } message: {
+            if activeExercise != nil {
+                Text(String(localized: "easy.freestyle.finish_workout.active_message", defaultValue: "This also finishes the current exercise and saves the workout."))
+            } else {
+                Text(String(localized: "easy.freestyle.finish_workout.between_message", defaultValue: "Your completed exercises will be saved."))
             }
         }
         .alert(String(localized: "easy.freestyle.save_failed", defaultValue: "The exercise was not saved. Please try again."), isPresented: Binding(
@@ -314,51 +342,170 @@ struct GymFreestyleSessionScreen: View {
 
     @ViewBuilder
     private func sessionContent(exercise: WorkoutSessionExercise) -> some View {
-        VStack(alignment: .leading, spacing: 20) {
-            Text(exercise.exerciseNameSnapshot)
-                .font(.title.bold())
-                .accessibilityIdentifier("GymFreestyle.Session.Screen")
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                Text(exercise.exerciseNameSnapshot)
+                    .font(.title.bold())
+                    .accessibilityIdentifier("GymFreestyle.Session.Screen")
 
-            if exercise.freestyleEndedAt != nil {
-                Label(String(localized: "easy.freestyle.exercise_finished", defaultValue: "Exercise finished"), systemImage: "checkmark.circle.fill")
-                    .foregroundStyle(.green)
-                Text(String(localized: "easy.freestyle.finished.detail", defaultValue: "No sets or metrics were added. Choose what to do next when you are ready."))
-                    .foregroundStyle(.secondary)
-                Button(String(localized: "easy.freestyle.choose_next", defaultValue: "Choose next exercise")) {
-                    showNextExercisePicker = true
-                }
-                .buttonStyle(.borderedProminent)
-                .accessibilityIdentifier("GymFreestyle.ChooseNext")
-                Button(String(localized: "easy.freestyle.start_another_unnamed", defaultValue: "Start another unnamed exercise")) {
-                    startNextExercise(catalogExercise: nil)
-                }
-                .accessibilityIdentifier("GymFreestyle.StartAnotherUnnamed")
-            } else {
                 TimelineView(.periodic(from: .now, by: 1)) { now in
-                    LabeledContent(String(localized: "easy.freestyle.elapsed", defaultValue: "Exercise time")) {
-                        Text(TrackedActivitySummaryBuilder.formatDuration(TimeInterval(
-                            FreestyleWorkoutRecorder.elapsedSeconds(for: exercise, in: session, at: now.date)
-                        )))
-                        .monospacedDigit()
+                    VStack(alignment: .leading, spacing: 8) {
+                        LabeledContent(String(localized: "easy.freestyle.workout_time", defaultValue: "Workout time")) {
+                            Text(duration(session.elapsedSeconds(at: now.date)))
+                                .monospacedDigit()
+                        }
+                        LabeledContent(String(localized: "easy.freestyle.elapsed", defaultValue: "Exercise time")) {
+                            Text(duration(FreestyleWorkoutRecorder.elapsedSeconds(for: exercise, in: session, at: now.date)))
+                                .monospacedDigit()
+                        }
                     }
                 }
-                Text(String(localized: "easy.freestyle.duration_only", defaultValue: "Duration only — no sets, reps, weight, or rest are being recorded."))
+
+                if session.isPaused {
+                    Label(String(localized: "easy.freestyle.paused", defaultValue: "Workout paused"), systemImage: "pause.circle")
+                        .foregroundStyle(.secondary)
+                }
+
+                if exercise.freestyleEndedAt != nil {
+                    Label(String(localized: "easy.freestyle.exercise_finished", defaultValue: "Exercise finished"), systemImage: "checkmark.circle.fill")
+                        .foregroundStyle(.green)
+                    Text(String(localized: "easy.freestyle.finished.detail", defaultValue: "No sets or metrics were added. Choose what to do next when you are ready."))
+                        .foregroundStyle(.secondary)
+                    Button(String(localized: "easy.freestyle.choose_next", defaultValue: "Choose next exercise")) {
+                        showNextExercisePicker = true
+                    }
+                    .buttonStyle(.bordered)
+                    .accessibilityIdentifier("GymFreestyle.ChooseNext")
+                    .disabled(session.isPaused)
+                    if let selectedNextExercise {
+                        Text(ExerciseLocalizationService.displayName(for: selectedNextExercise))
+                            .font(.headline)
+                        Button(String(localized: "easy.freestyle.start_selected_next", defaultValue: "Start selected exercise")) {
+                            startNextExercise(catalogExercise: selectedNextExercise)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .accessibilityIdentifier("GymFreestyle.StartSelectedNext")
+                        .disabled(session.isPaused)
+                    }
+                    Button(String(localized: "easy.freestyle.start_another_unnamed", defaultValue: "Start another unnamed exercise")) {
+                        startNextExercise(catalogExercise: nil)
+                    }
+                    .accessibilityIdentifier("GymFreestyle.StartAnotherUnnamed")
+                    .disabled(session.isPaused)
+                } else {
+                    Text(String(localized: "easy.freestyle.duration_only", defaultValue: "Duration only — no sets, reps, weight, or rest are being recorded."))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                    Button(String(localized: "easy.freestyle.finish_exercise", defaultValue: "Finish exercise")) {
+                        do {
+                            try FreestyleWorkoutRecorder().finish(exercise, in: session, context: context)
+                            selectedNextExercise = nil
+                            showNextExercisePicker = true
+                        } catch {
+                            errorMessage = String(localized: "easy.freestyle.operation_failed", defaultValue: "Your workout could not be updated. Please try again.")
+                        }
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .accessibilityIdentifier("GymFreestyle.FinishExercise")
+                    .disabled(session.isPaused)
+                }
+
+                if !completedExercises.isEmpty {
+                    completedList(exercises: completedExercises, identifier: "GymFreestyle.CompletedExercise")
+                        .accessibilityIdentifier("GymFreestyle.CompletedList")
+                }
+
+                HStack {
+                    if session.isPaused {
+                        Button(String(localized: "easy.freestyle.resume_workout", defaultValue: "Resume workout")) {
+                            updatePause(resume: true)
+                        }
+                        .accessibilityIdentifier("GymFreestyle.ResumeWorkout")
+                    } else {
+                        Button(String(localized: "easy.freestyle.pause_workout", defaultValue: "Pause workout")) {
+                            updatePause(resume: false)
+                        }
+                        .accessibilityIdentifier("GymFreestyle.PauseWorkout")
+                    }
+                    Spacer()
+                    Button(String(localized: "easy.freestyle.finish_workout.action", defaultValue: "Finish workout")) {
+                        showFinishWorkout = true
+                    }
+                    .accessibilityIdentifier("GymFreestyle.FinishWorkout")
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.large)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding()
+        }
+    }
+
+    private var summary: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                Label(String(localized: "easy.freestyle.summary.title", defaultValue: "Workout completed"), systemImage: "checkmark.circle.fill")
+                    .font(.title2.bold())
+                    .foregroundStyle(.green)
+                LabeledContent(String(localized: "easy.freestyle.workout_time", defaultValue: "Workout time"), value: duration(session.elapsedSeconds()))
+                completedList(exercises: completedExercises, identifier: "GymFreestyle.SummaryExercise")
+                Text(String(localized: "easy.freestyle.summary.timing_help", defaultValue: "Workout time includes time between exercises."))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
-                Button(String(localized: "easy.freestyle.finish_exercise", defaultValue: "Finish exercise")) {
-                    do {
-                        try FreestyleWorkoutRecorder().finish(exercise, in: session, context: context)
-                        showNextExercisePicker = true
-                    } catch {
-                        errorMessage = String(localized: "easy.freestyle.save_failed", defaultValue: "The exercise was not saved. Please try again.")
+                Button(String(localized: "common.done", defaultValue: "Done")) { dismiss() }
+                    .buttonStyle(.borderedProminent)
+                    .accessibilityIdentifier("GymFreestyle.SummaryDone")
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding()
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("GymFreestyle.WorkoutSummary")
+        }
+    }
+
+    private func completedList(exercises: [WorkoutSessionExercise], identifier: String) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(String(localized: "easy.freestyle.completed_exercises", defaultValue: "Completed exercises"))
+                .font(.headline)
+            ForEach(exercises) { exercise in
+                HStack {
+                    Text(exercise.exerciseNameSnapshot)
+                        .accessibilityIdentifier(identifier)
+                    Spacer()
+                    if let seconds = exercise.actualDurationSeconds {
+                        Text(duration(seconds)).monospacedDigit()
+                    } else {
+                        Text(String(localized: "easy.freestyle.duration_unknown", defaultValue: "Duration unavailable"))
+                            .foregroundStyle(.secondary)
                     }
                 }
-                .buttonStyle(.borderedProminent)
-                .accessibilityIdentifier("GymFreestyle.FinishExercise")
             }
-            Spacer()
         }
-        .padding()
+        .accessibilityElement(children: .contain)
+    }
+
+    private func duration(_ seconds: Int) -> String {
+        TrackedActivitySummaryBuilder.formatDuration(TimeInterval(seconds))
+    }
+
+    private func updatePause(resume: Bool) {
+        do {
+            if resume {
+                try FreestyleWorkoutRecorder().resumeWorkout(session, context: context)
+            } else {
+                try FreestyleWorkoutRecorder().pauseWorkout(session, context: context)
+            }
+        } catch {
+            errorMessage = String(localized: "easy.freestyle.operation_failed", defaultValue: "Your workout could not be updated. Please try again.")
+        }
+    }
+
+    private func finishWorkout() {
+        do {
+            try FreestyleWorkoutRecorder().finishWorkout(session, context: context)
+        } catch {
+            errorMessage = String(localized: "easy.freestyle.operation_failed", defaultValue: "Your workout could not be updated. Please try again.")
+        }
     }
 
     private func startNextExercise(catalogExercise: Exercise?) {
@@ -369,8 +516,9 @@ struct GymFreestyleSessionScreen: View {
                 in: session,
                 context: context
             )
+            selectedNextExercise = nil
         } catch {
-            errorMessage = String(localized: "easy.freestyle.save_failed", defaultValue: "The exercise was not saved. Please try again.")
+            errorMessage = String(localized: "easy.freestyle.operation_failed", defaultValue: "Your workout could not be updated. Please try again.")
         }
     }
 }

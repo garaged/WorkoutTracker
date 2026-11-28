@@ -73,6 +73,19 @@ struct workouttrackerUITestHostApp: App {
                     try assertProgramCatalogUITestSeed()
                     try seedCalendarUITestDataIfNeeded(context: context)
 
+                    if env["UITESTS_FREESTYLE_CATALOG"] == "1" {
+                        let name = "UITest Row Machine"
+                        let existing = try context.fetch(FetchDescriptor<Exercise>())
+                        if !existing.contains(where: { $0.name == name && !$0.isArchived }) {
+                            context.insert(Exercise(name: name))
+                            try context.save()
+                        }
+                        let seeded = try context.fetch(FetchDescriptor<Exercise>())
+                        guard seeded.contains(where: { $0.name == name && !$0.isArchived }) else {
+                            fatalError("UITESTS assertion failed: freestyle catalog requires UITest Row Machine.")
+                        }
+                    }
+
                     if env["UITESTS_LINKED_FLOW"] == "1" {
                         try seedLinkedRoutineUITestDataIfNeeded(context: context)
                         try assertLinkedRoutineUITestSeed(context: context)
