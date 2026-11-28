@@ -204,7 +204,9 @@
       "specification": "BEHAVIOR.md",
       "status": "accepted",
       "scenarios": [
-        "EP-S02"
+        "EP-S02",
+        "EP-S25",
+        "EP-S31"
       ],
       "implementation_refs": [
         "workouttracker/App/AppRootView.swift",
@@ -225,7 +227,8 @@
       "specification": "BEHAVIOR.md",
       "status": "accepted",
       "scenarios": [
-        "EP-S03"
+        "EP-S03",
+        "EP-S25"
       ],
       "implementation_refs": [
         "workouttracker/Domain/Models/QuickStart/QuickStartStyle.swift"
@@ -258,7 +261,10 @@
       "specification": "BEHAVIOR.md",
       "status": "accepted",
       "scenarios": [
-        "EP-S05"
+        "EP-S05",
+        "EP-S25",
+        "EP-S26",
+        "EP-S30"
       ],
       "implementation_refs": [
         "workouttracker/Domain/Models/Workouts/WorkoutSessionExercise.swift",
@@ -280,7 +286,9 @@
       "specification": "BEHAVIOR.md",
       "status": "accepted",
       "scenarios": [
-        "EP-S06"
+        "EP-S06",
+        "EP-S26",
+        "EP-S30"
       ],
       "implementation_refs": [
         "workouttracker/Domain/Models/Workouts/WorkoutSessionExercise.swift",
@@ -302,7 +310,9 @@
       "specification": "BEHAVIOR.md",
       "status": "accepted",
       "scenarios": [
-        "EP-S07"
+        "EP-S07",
+        "EP-S26",
+        "EP-S28"
       ],
       "implementation_refs": [
         "workouttracker/Domain/Models/Workouts/WorkoutSessionExercise.swift",
@@ -328,7 +338,9 @@
       "specification": "BEHAVIOR.md",
       "status": "accepted",
       "scenarios": [
-        "EP-S08"
+        "EP-S08",
+        "EP-S26",
+        "EP-S29"
       ],
       "implementation_refs": [
         "workouttracker/Domain/Models/Workouts/WorkoutSessionExercise.swift",
@@ -350,7 +362,8 @@
       "specification": "BEHAVIOR.md",
       "status": "accepted",
       "scenarios": [
-        "EP-S09"
+        "EP-S09",
+        "EP-S27"
       ],
       "implementation_refs": [
         "workouttracker/Domain/Models/Workouts/WorkoutSessionExercise.swift",
@@ -429,7 +442,9 @@
       "specification": "BEHAVIOR.md",
       "status": "accepted",
       "scenarios": [
-        "EP-S12"
+        "EP-S12",
+        "EP-S27",
+        "EP-S29"
       ],
       "implementation_refs": [
         "workouttracker/Domain/Models/QuickStart/QuickStartTimingState.swift",
@@ -486,7 +501,8 @@
       "specification": "BEHAVIOR.md",
       "status": "accepted",
       "scenarios": [
-        "EP-S13"
+        "EP-S13",
+        "EP-S25"
       ],
       "implementation_refs": [
         "workouttracker/Domain/Models/QuickStart/QuickStartStyle.swift",
@@ -511,7 +527,9 @@
       "specification": "BEHAVIOR.md",
       "status": "accepted",
       "scenarios": [
-        "EP-S14"
+        "EP-S14",
+        "EP-S27",
+        "EP-S28"
       ],
       "implementation_refs": [
         "workouttracker/Domain/Models/QuickStart/QuickStartTimingState.swift",
@@ -545,7 +563,10 @@
       "specification": "BEHAVIOR.md",
       "status": "accepted",
       "scenarios": [
-        "EP-S15"
+        "EP-S15",
+        "EP-S28",
+        "EP-S29",
+        "EP-S31"
       ],
       "implementation_refs": [],
       "test_refs": [],
@@ -558,7 +579,9 @@
       "specification": "BEHAVIOR.md",
       "status": "accepted",
       "scenarios": [
-        "EP-S16"
+        "EP-S16",
+        "EP-S29",
+        "EP-S30"
       ],
       "implementation_refs": [],
       "test_refs": [],
@@ -571,7 +594,8 @@
       "specification": "BEHAVIOR.md",
       "status": "accepted",
       "scenarios": [
-        "EP-S17"
+        "EP-S17",
+        "EP-S30"
       ],
       "implementation_refs": [
         "workouttracker/Domain/Models/Workouts/WorkoutSessionExercise.swift",
@@ -620,7 +644,8 @@
       "specification": "BEHAVIOR.md",
       "status": "accepted",
       "scenarios": [
-        "EP-S20"
+        "EP-S20",
+        "EP-S31"
       ],
       "implementation_refs": [
         "workouttracker/App/AppRootView.swift",
@@ -682,7 +707,8 @@
       "specification": "BEHAVIOR.md",
       "status": "accepted",
       "scenarios": [
-        "EP-S24"
+        "EP-S24",
+        "EP-S31"
       ],
       "implementation_refs": [],
       "test_refs": [
@@ -1064,6 +1090,142 @@
       "then": "Missing data fails clearly in workouttrackerUITestHost; valid fixtures use existing suite patterns; artifacts identify failures and release remains blocked for unmet critical scenarios.",
       "planned_validation_layers": [
         "ui",
+        "review"
+      ],
+      "result": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "EP-S25",
+      "requirements": [
+        "EP-R02",
+        "EP-R03",
+        "EP-R05",
+        "EP-R13"
+      ],
+      "given": "The user opens Gym freestyle with no active session, then in a separate fixture with one or more active guided, freestyle or tracked sessions.",
+      "when": "Browse and cancel the catalog picker, select an exercise and explicitly start; separately return to the launcher and choose a listed active session.",
+      "then": "Cancel creates no record; explicit start creates exactly one canonical workout with the selected identity and running interval; each active session is offered without replacement and resumes its own experience.",
+      "planned_validation_layers": [
+        "unit",
+        "integration",
+        "ui",
+        "manual"
+      ],
+      "result": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "EP-S26",
+      "requirements": [
+        "EP-R05",
+        "EP-R06",
+        "EP-R07",
+        "EP-R08"
+      ],
+      "given": "A freestyle workout contains a completed exercise and is between exercises.",
+      "when": "Review the completed list, open and cancel the next picker, then explicitly start the same catalog exercise again and finish it without sets.",
+      "then": "The list retains ordered distinct entry identities and durations; cancel changes nothing; exactly one new interval starts on explicit action; no sets or actual metrics are fabricated.",
+      "planned_validation_layers": [
+        "unit",
+        "persistence",
+        "ui"
+      ],
+      "result": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "EP-S27",
+      "requirements": [
+        "EP-R09",
+        "EP-R12",
+        "EP-R14"
+      ],
+      "given": "A freestyle workout has an active exercise and, where applicable, an associated rest timer.",
+      "when": "Pause, wait, resume, navigate away, relaunch and repeat the resume command; separately inject a save failure.",
+      "then": "Workout and exercise timers exclude the paused period; rest retains its ownership and is not double-counted; the same committed session and interval resume without duplication or silent loss after failure.",
+      "planned_validation_layers": [
+        "unit",
+        "integration",
+        "persistence",
+        "ui",
+        "manual"
+      ],
+      "result": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "EP-S28",
+      "requirements": [
+        "EP-R07",
+        "EP-R14",
+        "EP-R15"
+      ],
+      "given": "A freestyle workout contains several completed exercises and an active exercise.",
+      "when": "Open Finish workout and cancel, then confirm finish, repeat the command, and separately inject a finish-save failure.",
+      "then": "Cancel changes nothing; successful finish closes the open interval and rest once and produces one terminal session and summary; a failed save presents no success and retains a retryable committed state.",
+      "planned_validation_layers": [
+        "unit",
+        "integration",
+        "persistence",
+        "ui"
+      ],
+      "result": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "EP-S29",
+      "requirements": [
+        "EP-R08",
+        "EP-R12",
+        "EP-R15",
+        "EP-R16"
+      ],
+      "given": "A completed freestyle workout contains two duration-only exercise intervals separated by a selection transition and includes a pause.",
+      "when": "Inspect the saved summary and shared history detail in Easy and Pro.",
+      "then": "Both show the ordered names and actual exercise durations plus workout active time including transition but excluding pause; no duplicated time, invented sets, load, distance, calories, PR or program completion is shown.",
+      "planned_validation_layers": [
+        "unit",
+        "integration",
+        "ui",
+        "manual"
+      ],
+      "result": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "EP-S30",
+      "requirements": [
+        "EP-R05",
+        "EP-R06",
+        "EP-R16",
+        "EP-R17"
+      ],
+      "given": "A finished freestyle workout contains unnamed and repeated catalog exercises, and one catalog exercise has been removed.",
+      "when": "Export, restore and reopen its history detail from the restored store.",
+      "then": "The workout and distinct ordered entry IDs, snapshots, durations and missing-metric semantics survive without catalog substitution or duplication; supported legacy backups remain readable.",
+      "planned_validation_layers": [
+        "integration",
+        "persistence",
+        "ui"
+      ],
+      "result": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "EP-S31",
+      "requirements": [
+        "EP-R02",
+        "EP-R15",
+        "EP-R20",
+        "EP-R24"
+      ],
+      "given": "A user uses Gym freestyle on supported devices with English or Spanish, large text and VoiceOver.",
+      "when": "Start an exercise, distinguish Finish exercise from Finish workout, complete the workout and inspect its history.",
+      "then": "Actions and statuses are understandable, accessible and reachable without overlap; automated host coverage and independent manual acceptance evidence are recorded separately.",
+      "planned_validation_layers": [
+        "ui",
+        "manual",
         "review"
       ],
       "result": "not_run",

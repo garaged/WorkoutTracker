@@ -66,6 +66,10 @@ Required tests: duration-only entries never gain sets; known/unknown/repeated ex
 
 Exit: an owner can start one machine, record optional details, complete it, start another and finish a single truthful workout. Known recent next exercise within two taps from finished-exercise state, excluding conflict handling/search typing.
 
+### Approved EP4 end-to-end completion slice
+
+Owner approved the revised six-stage freestyle journey on 2026-11-28; see APPROVAL.md and the detailed journey in BEHAVIOR.md. Existing entry/interval code is partial. Before more feature code, implement executable tests for EP-S25–EP-S31 against the approved contracts, followed by lifecycle, presentation, summary/history and recovery changes in bounded commits. Preserve existing data and guided/Pro flows; avoid a second source of workout truth. Update traceability with real test symbols and evidence only when verified. The entire EP4 exit remains pending until applicable code, CI, manual device and accessibility evidence exists.
+
 ## EP5 — Easy guided experience and daily use
 
 **Intent:** I-01/I-05. **Depends on:** EP3, EP4.

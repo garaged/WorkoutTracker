@@ -107,3 +107,15 @@ English/Spanish, iPhone/iPad, largest supported text, VoiceOver and reduced moti
 Implementation is active on the accepted dedicated branch. Specification validation and isolated Swift policy tests run in hosted CI; their exact revisions and outcomes are recorded in EVIDENCE.md. Canonical persistence, native UI, platform integrations and manual acceptance require their own evidence before the corresponding requirements can be marked complete. No policy test result implies that a novice workflow has passed.
 
 On implementation approval, robust tests/validation are part of the requested work; use targeted gates and persist their evidence. Do not ask for repeated blanket permission where the session already authorizes required validation. Any still-applicable repository restriction must be reconciled explicitly, not silently ignored.
+
+## Gym freestyle end-to-end acceptance (approved 2026-11-28)
+
+EP-S25–EP-S31 specify the revised journey. Test through the real canonical session and the correct UI host; do not equate a finished exercise with a terminal workout. Planned checks, all pending until executed on a named commit:
+
+- Entry/select/cancel and unnamed start: no session before explicit start; stable selected identity; repeat and concurrent input cannot create duplicates; conflicts route to the correct existing session.
+- Live/between/resume: ordered completed entries remain visible; finish one, cancel the picker, choose another, leave/relaunch, and resume without resetting time or inventing an entry. Cover paused, background and failure states.
+- Finish/summary/history: confirmation cancel is non-mutating; confirmed finish closes an active interval once, shows all entries and correct distinct workout/exercise totals, and persists a matching freestyle history detail. Test empty/partial cases and failed-save retry; verify no invented set, metric, PR, calorie or program completion.
+- Integrity: controlled-clock transition/rest/pause calculations, duplicate/stale command and save-failure injection, reopened SwiftData stores, legacy/additive schema and backup round trips, and relevant guided/Pro/system-surface regressions.
+- End-user checks: English/Spanish, VoiceOver, large text, iPhone/iPad, manual simulator/device interruption and a novice review. UI test seeds and fail-fast checks remain under workouttrackerUITestHost; obtain current host/test files and failing artifacts as required by EP-R24.
+
+No scenario or milestone becomes passed merely because its specification or a partial smoke test exists. Preserve the separately reported intermittent routine-start loading investigation and do not attribute it to a particular cause without reproduction.
