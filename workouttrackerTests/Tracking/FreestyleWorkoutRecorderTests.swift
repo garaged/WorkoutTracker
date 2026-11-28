@@ -44,6 +44,31 @@ final class FreestyleWorkoutRecorderTests: XCTestCase {
         XCTAssertTrue(exercises.allSatisfy { $0.trackingStyle == .timeOnly && $0.setLogs.isEmpty })
     }
 
+    func testCatalogStartPersistsIdentityAndResumeClassification() throws {
+        let store = try container(), context = ModelContext(store)
+        let exercise = Exercise(name: "Lat pulldown")
+        context.insert(exercise)
+        try context.save()
+        let now = Date(timeIntervalSince1970: 1_000)
+        let session = try FreestyleWorkoutRecorder().start(
+            sessionName: "Freestyle", genericExerciseName: "Unnamed",
+            catalogExercise: exercise, at: now, context: context)
+        let savedID = session.id
+        let reopened = ModelContext(store)
+        let saved = try XCTUnwrap(try reopened.fetch(FetchDescriptor<WorkoutSession>()).first { $0.id == savedID })
+        let first = try XCTUnwrap(saved.exercises.first)
+        XCTAssertTrue(FreestyleWorkoutRecorder.isFreestyle(saved))
+        XCTAssertEqual(first.exerciseId, exercise.id)
+        XCTAssertEqual(first.exerciseNameSnapshot, "Lat pulldown")
+        XCTAssertEqual(first.freestyleStartedAt, now)
+        XCTAssertTrue(first.setLogs.isEmpty)
+        XCTAssertEqual(FreestyleWorkoutRecorder.elapsedSeconds(for: first, in: saved, at: now.addingTimeInterval(30)), 30)
+
+        let legacy = WorkoutSession()
+        legacy.exercises = [WorkoutSessionExercise(order: 0, exerciseId: UUID(), exerciseNameSnapshot: "Guided")]
+        XCTAssertFalse(FreestyleWorkoutRecorder.isFreestyle(legacy))
+    }
+
     func testFinishIsIdempotentAndNextRequiresFinishedExercise() throws {
         let store = try container(), context = ModelContext(store)
         let start = Date(timeIntervalSince1970: 1_000)

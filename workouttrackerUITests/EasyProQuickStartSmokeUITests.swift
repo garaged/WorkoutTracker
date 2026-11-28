@@ -87,6 +87,33 @@ final class EasyProQuickStartSmokeUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Exercise finished"].waitForExistence(timeout: 4))
     }
 
+    func testEasyGymFreestyleCanResumeFromLauncher() {
+        let app = easyApp()
+        app.launch()
+        let gym = app.el("Easy.Home.GymFreestyle")
+        XCTAssertTrue(gym.waitForExistence(timeout: 6))
+        gym.tap()
+        let start = app.el("GymFreestyle.StartUnnamed")
+        XCTAssertTrue(start.waitForExistence(timeout: 4))
+        start.tap()
+        XCTAssertTrue(app.el("GymFreestyle.Session.Screen").waitForExistence(timeout: 6))
+        let back = app.buttons["BackButton"]
+        if !back.waitForExistence(timeout: 4) {
+            attachUITestDebug(app, name: "EasyPro_FreestyleBackMissing")
+        }
+        XCTAssertTrue(back.exists)
+        back.tap()
+        let resume = app.el("GymFreestyle.Resume")
+        if !resume.waitForExistence(timeout: 6) {
+            attachUITestDebug(app, name: "EasyPro_FreestyleResumeMissing")
+        }
+        XCTAssertTrue(resume.exists)
+        XCTAssertFalse(app.el("GymFreestyle.StartUnnamed").exists)
+        resume.tap()
+        XCTAssertTrue(app.el("GymFreestyle.Session.Screen").waitForExistence(timeout: 6))
+        XCTAssertTrue(app.el("GymFreestyle.FinishExercise").exists)
+    }
+
     func testEasyTimerPauseResumeAndFinishExposeCommittedState() {
         let app = easyApp()
         app.launch()

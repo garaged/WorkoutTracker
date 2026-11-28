@@ -20,7 +20,11 @@ struct EasyHomeScreen: View {
 
                 if let workout = workoutSessions.first(where: \.isUnfinished) {
                     NavigationLink {
-                        WorkoutSessionScreen(session: workout)
+                        if FreestyleWorkoutRecorder.isFreestyle(workout) {
+                            GymFreestyleSessionScreen(session: workout)
+                        } else {
+                            WorkoutSessionScreen(session: workout)
+                        }
                     } label: {
                         resumeCard(title: workout.sourceRoutineNameSnapshot ?? String(localized: "easy.home.workout", defaultValue: "Workout"))
                     }
@@ -137,30 +141,107 @@ struct EasyHomeScreen: View {
 
 struct GymFreestyleLauncherScreen: View {
     @Environment(\.modelContext) private var context
+    @Query(sort: [SortDescriptor(\WorkoutSession.startedAt, order: .reverse)])
+    private var workouts: [WorkoutSession]
+    @Query(sort: [SortDescriptor(\TrackedActivitySession.updatedAt, order: .reverse)])
+    private var activities: [TrackedActivitySession]
     @State private var launchedSession: WorkoutSession?
+    @State private var selectedExercise: Exercise?
+    @State private var showExercisePicker = false
     @State private var errorMessage: String?
 
+    private var activeWorkouts: [WorkoutSession] { workouts.filter(\.isUnfinished) }
+    private var activeActivities: [TrackedActivitySession] { activities.filter(\.isActive) }
+    private var hasActiveSession: Bool { !activeWorkouts.isEmpty || !activeActivities.isEmpty }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            Text(String(localized: "easy.freestyle.intro", defaultValue: "Start with the machine in front of you. You can add details later."))
-                .foregroundStyle(.secondary)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                Text(String(localized: "easy.freestyle.intro", defaultValue: "Start with the machine in front of you. You can add details later."))
+                    .foregroundStyle(.secondary)
 
-            Button { startUnnamedExercise() } label: {
-                Label(String(localized: "easy.freestyle.start_unnamed", defaultValue: "Start unnamed exercise"), systemImage: "play.fill")
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
+                if hasActiveSession {
+                    Text(String(localized: "easy.freestyle.active.title", defaultValue: "Active workouts"))
+                        .font(.headline)
+                    ForEach(activeWorkouts) { session in
+                        NavigationLink {
+                            if FreestyleWorkoutRecorder.isFreestyle(session) {
+                                GymFreestyleSessionScreen(session: session)
+                            } else {
+                                WorkoutSessionScreen(session: session)
+                            }
+                        } label: {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Label(String(localized: "easy.freestyle.resume", defaultValue: "Resume workout"), systemImage: "play.circle")
+                                Text(activeExerciseName(for: session))
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding()
+                            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
+                        }
+                        .accessibilityIdentifier("GymFreestyle.Resume")
+                    }
+                    ForEach(activeActivities) { activity in
+                        NavigationLink {
+                            TrackedActivityDestinationView(sessionID: activity.id)
+                        } label: {
+                            Label(activity.activityKind.displayName, systemImage: "play.circle")
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding()
+                                .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
+                        }
+                    }
+                    Text(String(localized: "easy.freestyle.active.help", defaultValue: "Resume or finish an active workout before starting another."))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                } else {
+                    Button {
+                        showExercisePicker = true
+                    } label: {
+                        Label(String(localized: "easy.freestyle.choose_first", defaultValue: "Choose an exercise"), systemImage: "magnifyingglass")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .accessibilityIdentifier("GymFreestyle.ChooseFirst")
+
+                    if let selectedExercise {
+                        Text(ExerciseLocalizationService.displayName(for: selectedExercise))
+                            .font(.headline)
+                        Button {
+                            start(catalogExercise: selectedExercise)
+                        } label: {
+                            Label(String(localized: "easy.freestyle.start_selected", defaultValue: "Start selected exercise"), systemImage: "play.fill")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .accessibilityIdentifier("GymFreestyle.StartSelected")
+                    }
+
+                    Button { start(catalogExercise: nil) } label: {
+                        Label(String(localized: "easy.freestyle.start_unnamed", defaultValue: "Start unnamed exercise"), systemImage: "play.fill")
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 12)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .accessibilityIdentifier("GymFreestyle.StartUnnamed")
+
+                    Text(String(localized: "easy.freestyle.start_unnamed.help", defaultValue: "This starts a duration-only exercise. It does not add sets, weight, reps, or a personal record."))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
             }
-            .buttonStyle(.borderedProminent)
-            .accessibilityIdentifier("GymFreestyle.StartUnnamed")
-
-            Text(String(localized: "easy.freestyle.start_unnamed.help", defaultValue: "This starts a duration-only exercise. It does not add sets, weight, reps, or a personal record."))
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-            Spacer()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding()
         }
-        .padding()
         .navigationTitle(String(localized: "easy.home.freestyle.title", defaultValue: "Gym freestyle"))
         .navigationDestination(item: $launchedSession) { GymFreestyleSessionScreen(session: $0) }
+        .sheet(isPresented: $showExercisePicker) {
+            ExercisePickerSheet(title: String(localized: "easy.freestyle.choose_first", defaultValue: "Choose an exercise")) { selected in
+                if let selected { selectedExercise = selected }
+            }
+        }
         .alert(String(localized: "easy.freestyle.unavailable", defaultValue: "Cannot start exercise"), isPresented: Binding(
             get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } }
         )) { Button(String(localized: "common.ok", defaultValue: "OK"), role: .cancel) {} } message: {
@@ -168,15 +249,23 @@ struct GymFreestyleLauncherScreen: View {
         }
     }
 
-    private func startUnnamedExercise() {
+    private func activeExerciseName(for session: WorkoutSession) -> String {
+        let ordered = session.exercises.sorted { $0.order < $1.order }
+        return ordered.last(where: { $0.freestyleStartedAt != nil && $0.freestyleEndedAt == nil })?.exerciseNameSnapshot
+            ?? session.sourceRoutineNameSnapshot
+            ?? String(localized: "easy.home.workout", defaultValue: "Workout")
+    }
+
+    private func start(catalogExercise: Exercise?) {
         do {
             launchedSession = try FreestyleWorkoutRecorder().start(
                 sessionName: String(localized: "easy.freestyle.session_name", defaultValue: "Freestyle workout"),
                 genericExerciseName: String(localized: "easy.freestyle.generic_name", defaultValue: "Unnamed exercise"),
+                catalogExercise: catalogExercise,
                 context: context
             )
         } catch FreestyleWorkoutRecorder.RecordingError.activeSessionConflict {
-            errorMessage = String(localized: "easy.freestyle.active_conflict", defaultValue: "Finish or resume the active workout before starting another exercise.")
+            errorMessage = String(localized: "easy.freestyle.active_conflict", defaultValue: "An active workout was found. Return here to resume it.")
         } catch {
             errorMessage = String(localized: "easy.freestyle.save_failed", defaultValue: "The exercise was not saved. Please try again.")
         }

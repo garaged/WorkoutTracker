@@ -14,19 +14,25 @@ struct FreestyleWorkoutRecorder {
     func start(
         sessionName: String,
         genericExerciseName: String,
+        catalogExercise: Exercise? = nil,
         at now: Date = Date(),
         context: ModelContext
     ) throws -> WorkoutSession {
         try requireClean(context)
         let sessions = try context.fetch(FetchDescriptor<WorkoutSession>())
-        let activeIDs = sessions.filter(\.isUnfinished).map(\.id).sorted { $0.uuidString < $1.uuidString }
+        let tracked = try context.fetch(FetchDescriptor<TrackedActivitySession>())
+        let activeIDs = (sessions.filter(\.isUnfinished).map(\.id) + tracked.filter(\.isActive).map(\.id))
+            .sorted { $0.uuidString < $1.uuidString }
         guard activeIDs.isEmpty else { throw RecordingError.activeSessionConflict(activeIDs) }
+        if let catalogExercise {
+            guard catalogExercise.modelContext === context, !catalogExercise.isArchived else { throw RecordingError.invalidRecord }
+        }
 
         let session = WorkoutSessionFactory.makeSession(
             startedAt: now, linkedActivityId: nil, sourceRoutineId: nil,
             sourceRoutineNameSnapshot: sessionName,
-            exercises: [.init(order: 0, exerciseId: UUID(),
-                              nameSnapshot: normalizedName(genericExerciseName),
+            exercises: [.init(order: 0, exerciseId: catalogExercise?.id ?? UUID(),
+                              nameSnapshot: catalogExercise?.name ?? normalizedName(genericExerciseName),
                               notes: nil, trackingStyle: .timeOnly, sets: [])],
             prefillActualsFromTargets: false
         )
@@ -95,6 +101,11 @@ struct FreestyleWorkoutRecorder {
             context.rollback()
             throw error
         }
+    }
+
+    static func isFreestyle(_ session: WorkoutSession) -> Bool {
+        session.sourceRoutineId == nil && session.sourceProgramId == nil &&
+        !session.exercises.isEmpty && session.exercises.allSatisfy { $0.freestyleStartedAt != nil }
     }
 
     static func elapsedSeconds(

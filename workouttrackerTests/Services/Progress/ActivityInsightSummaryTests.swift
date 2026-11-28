@@ -3,17 +3,17 @@ import XCTest
 
 final class ActivityInsightSummaryTests: XCTestCase {
     func testUsesOnlyPositiveActualValuesFromCompletedLogs() {
-        let complete = WorkoutSetLog(reps: 8, completed: true)
+        let complete = WorkoutSetLog(order: 0, reps: 8, completed: true)
         complete.actualDurationSeconds = 300
         complete.actualDistance = 2.5
         complete.targetDurationSeconds = 900
         complete.targetDistance = 10
 
-        let incomplete = WorkoutSetLog(reps: 99, completed: false)
+        let incomplete = WorkoutSetLog(order: 0, reps: 99, completed: false)
         incomplete.actualDurationSeconds = 800
         incomplete.actualDistance = 8
 
-        let invalid = WorkoutSetLog(reps: 0, completed: true)
+        let invalid = WorkoutSetLog(order: 0, reps: 0, completed: true)
         invalid.actualDurationSeconds = 0
         invalid.actualDistance = .nan
 
@@ -27,7 +27,7 @@ final class ActivityInsightSummaryTests: XCTestCase {
     }
 
     func testMissingActualsDoNotUseTargets() {
-        let log = WorkoutSetLog(completed: true)
+        let log = WorkoutSetLog(order: 0, completed: true)
         log.targetDurationSeconds = 600
         log.targetDistance = 5
         let summary = ActivityInsightSummary(logs: [log])
