@@ -102,8 +102,8 @@ final class FreestyleWorkoutRecorderTests: XCTestCase {
         XCTAssertEqual(saved.status, .completed)
         XCTAssertEqual(saved.elapsedSeconds(), 100)
         XCTAssertEqual(saved.endedAt, start.addingTimeInterval(130))
-        XCTAssertEqual(entries.map(\\.exerciseNameSnapshot), ["First", "Second"])
-        XCTAssertEqual(entries.map(\\.actualDurationSeconds), [45, 40])
+        XCTAssertEqual(entries.map(\.exerciseNameSnapshot), ["First", "Second"])
+        XCTAssertEqual(entries.map(\.actualDurationSeconds), [45, 40])
         XCTAssertEqual(entries[1].freestyleEndedAt, start.addingTimeInterval(130))
         XCTAssertTrue(entries.allSatisfy { $0.setLogs.isEmpty && $0.actualDistance == nil })
     }
