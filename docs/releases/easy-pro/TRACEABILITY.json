@@ -452,7 +452,8 @@
         "workouttracker/Services/Tracking/QuickStartClockSource.swift",
         "workouttracker/Services/Tracking/QuickStartRecorder.swift",
         "workouttracker/Domain/Models/QuickStart/QuickStartSessionPresentation.swift",
-        "workouttracker/Features/QuickStart/QuickStartSessionScreen.swift"
+        "workouttracker/Features/QuickStart/QuickStartSessionScreen.swift",
+        "workouttracker/Services/Tracking/FreestyleWorkoutRecorder.swift"
       ],
       "test_refs": [
         {
@@ -490,6 +491,14 @@
         {
           "path": "workouttrackerTests/QuickStart/QuickStartSessionPresentationTests.swift",
           "symbol": "testPausedPresentationDoesNotAccumulateLaterWallTime"
+        },
+        {
+          "path": "workouttrackerTests/Tracking/FreestyleWorkoutRecorderTests.swift",
+          "symbol": "testWorkoutPauseResumeAndFinishPreserveExerciseAndWorkoutTime"
+        },
+        {
+          "path": "workouttrackerTests/Tracking/FreestyleWorkoutRecorderTests.swift",
+          "symbol": "testFinishWhilePausedDoesNotCountTimeAfterPause"
         }
       ],
       "evidence": []
@@ -534,7 +543,8 @@
       "implementation_refs": [
         "workouttracker/Domain/Models/QuickStart/QuickStartTimingState.swift",
         "workouttracker/Domain/Models/QuickStart/QuickStartTimingPayload.swift",
-        "workouttracker/Services/Tracking/QuickStartRecorder.swift"
+        "workouttracker/Services/Tracking/QuickStartRecorder.swift",
+        "workouttracker/Services/Tracking/FreestyleWorkoutRecorder.swift"
       ],
       "test_refs": [
         {
@@ -552,6 +562,10 @@
         {
           "path": "workouttrackerTests/Tracking/QuickStartRecorderTests.swift",
           "symbol": "testFailedRecoveryRestoresCommittedRunningState"
+        },
+        {
+          "path": "workouttrackerTests/Tracking/FreestyleWorkoutRecorderTests.swift",
+          "symbol": "testFailedWorkoutFinishLeavesCommittedSessionAndIntervalRetryable"
         }
       ],
       "evidence": []
@@ -568,8 +582,19 @@
         "EP-S29",
         "EP-S31"
       ],
-      "implementation_refs": [],
-      "test_refs": [],
+      "implementation_refs": [
+        "workouttracker/Services/Tracking/FreestyleWorkoutRecorder.swift"
+      ],
+      "test_refs": [
+        {
+          "path": "workouttrackerTests/Tracking/FreestyleWorkoutRecorderTests.swift",
+          "symbol": "testFinishBetweenExercisesDoesNotCreateAnExtraEntry"
+        },
+        {
+          "path": "workouttrackerTests/Tracking/FreestyleWorkoutRecorderTests.swift",
+          "symbol": "testWorkoutPauseResumeAndFinishPreserveExerciseAndWorkoutTime"
+        }
+      ],
       "evidence": []
     },
     {

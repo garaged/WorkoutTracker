@@ -148,3 +148,9 @@ Source commit `2562723b3d53c17dcadf88872926eba1c7fa5cfc`.
 - [Specification quality run 35445719382](https://github.com/garaged/WorkoutTracker/actions/runs/35445719382) passed.
 - [iOS CI run 35445719383](https://github.com/garaged/WorkoutTracker/actions/runs/35445719383) passed: 365 native tests and 6 focused Easy/Pro UI contract tests, all with zero failures.
 - The automated coverage verifies duration-only freestyle intervals, idempotent finish behavior, ordered distinct next entries, pending-change rollback, backup round-trip of interval fields, and the Gym picker open/cancel transition. It does not replace the planned simulator acceptance pass for the full end-to-end gym flow.
+
+## Freestyle duration-only workout lifecycle slice
+
+The intentionally unimplemented test seam at source head `500702c4503b2222774d1edb942631233a1dad71` produced [iOS CI run 46178606484](https://github.com/garaged/WorkoutTracker/actions/runs/46178606484): 372 native tests executed and four new lifecycle cases failed with the expected unimplemented `invalidRecord` error. The UI suite was skipped after that failure.
+
+Source head `ceee714972ba5739f41d97d0a56008f634b856c6` passed [Specification quality run 46179647169](https://github.com/garaged/WorkoutTracker/actions/runs/46179647169) and [iOS CI run 46179647189](https://github.com/garaged/WorkoutTracker/actions/runs/46179647189): 372 native tests and seven focused Easy/Pro UI contracts, zero failures. The four added native cases cover pause/resume accounting with transition time, finish while paused, finish between exercises, and injected finish-save failure/retry with reopened persistence. They do not establish a workout-finish UI, history/summary, mixed set/rest ownership, cross-device command coordination, clock-discontinuity handling, or manual acceptance. EP4 and scenarios EP-S25–EP-S31 remain pending.
