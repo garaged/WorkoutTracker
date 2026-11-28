@@ -52,7 +52,7 @@ struct FreestyleWorkoutRecorder {
         context: ModelContext
     ) throws -> WorkoutSessionExercise {
         try requireClean(context)
-        guard session.modelContext === context, session.isUnfinished,
+        guard session.modelContext === context, session.isUnfinished, !session.isPaused,
               !session.exercises.contains(where: { $0.freestyleEndedAt == nil })
         else { throw RecordingError.invalidRecord }
 
@@ -103,17 +103,106 @@ struct FreestyleWorkoutRecorder {
         }
     }
 
-    // Lifecycle contract is deliberately unimplemented until the regression tests pass.
+    // These operations are limited to the duration-only freestyle graph. Set/rest
+    // ownership and coordinated cross-device commands need their own integration.
     func pauseWorkout(_ session: WorkoutSession, at now: Date = Date(), context: ModelContext) throws {
-        throw RecordingError.invalidRecord
+        try requireClean(context)
+        try requireDurationOnlyFreestyle(session, at: now, context: context)
+        guard session.isUnfinished else { throw RecordingError.invalidRecord }
+        guard !session.isPaused else { return }
+        let oldPausedAt = session.pausedAt
+        session.pause(at: now)
+        do { try save(context) }
+        catch {
+            session.isPaused = false
+            session.pausedAt = oldPausedAt
+            context.rollback()
+            throw error
+        }
     }
 
     func resumeWorkout(_ session: WorkoutSession, at now: Date = Date(), context: ModelContext) throws {
-        throw RecordingError.invalidRecord
+        try requireClean(context)
+        try requireDurationOnlyFreestyle(session, at: now, context: context)
+        guard session.isUnfinished else { throw RecordingError.invalidRecord }
+        guard session.isPaused else { return }
+        let oldPausedAt = session.pausedAt
+        let oldAccumulated = session.accumulatedPausedSeconds
+        let oldLastResumedAt = session.lastResumedAt
+        let oldDismissed = session.dismissedStalePromptAt
+        session.resume(at: now)
+        do { try save(context) }
+        catch {
+            session.isPaused = true
+            session.pausedAt = oldPausedAt
+            session.accumulatedPausedSeconds = oldAccumulated
+            session.lastResumedAt = oldLastResumedAt
+            session.dismissedStalePromptAt = oldDismissed
+            context.rollback()
+            throw error
+        }
     }
 
     func finishWorkout(_ session: WorkoutSession, at now: Date = Date(), context: ModelContext) throws {
-        throw RecordingError.invalidRecord
+        try requireClean(context)
+        try requireDurationOnlyFreestyle(session, at: now, context: context)
+        if session.status == .completed && session.endedAt != nil { return }
+        guard session.isUnfinished else { throw RecordingError.invalidRecord }
+        let open = session.exercises.filter { $0.freestyleEndedAt == nil }
+        guard open.count <= 1 else { throw RecordingError.invalidRecord }
+        let exercise = open.first
+        if let exercise {
+            guard exercise.freestyleStartedSessionElapsedSeconds != nil else { throw RecordingError.invalidRecord }
+        }
+        let previousDuration = exercise?.actualDurationSeconds
+        let previousEnd = exercise?.freestyleEndedAt
+        let oldStatus = session.statusRaw
+        let oldEndedAt = session.endedAt
+        let oldPaused = session.isPaused
+        let oldPausedAt = session.pausedAt
+        let oldAccumulated = session.accumulatedPausedSeconds
+        let oldLastResumedAt = session.lastResumedAt
+        let oldDismissed = session.dismissedStalePromptAt
+
+        if let exercise {
+            exercise.actualDurationSeconds = Self.elapsedSeconds(for: exercise, in: session, at: now)
+            exercise.freestyleEndedAt = now
+        }
+        if session.isPaused { session.resume(at: now) }
+        session.endedAt = now
+        session.status = .completed
+        session.dismissedStalePromptAt = nil
+        do { try save(context) }
+        catch {
+            exercise?.actualDurationSeconds = previousDuration
+            exercise?.freestyleEndedAt = previousEnd
+            session.statusRaw = oldStatus
+            session.endedAt = oldEndedAt
+            session.isPaused = oldPaused
+            session.pausedAt = oldPausedAt
+            session.accumulatedPausedSeconds = oldAccumulated
+            session.lastResumedAt = oldLastResumedAt
+            session.dismissedStalePromptAt = oldDismissed
+            context.rollback()
+            throw error
+        }
+    }
+
+    private func requireDurationOnlyFreestyle(
+        _ session: WorkoutSession, at now: Date, context: ModelContext
+    ) throws {
+        guard session.modelContext === context, Self.isFreestyle(session),
+              session.linkedActivityId == nil, session.programAssignmentId == nil,
+              session.exercises.allSatisfy({ $0.trackingStyle == .timeOnly && $0.setLogs.isEmpty }),
+              now >= session.startedAt,
+              session.lastResumedAt.map({ now >= $0 }) ?? true,
+              session.pausedAt.map({ now >= $0 }) ?? true,
+              session.exercises.allSatisfy({ item in
+                  (item.freestyleStartedAt.map { now >= $0 } ?? false) &&
+                  (item.freestyleEndedAt.map { now >= $0 } ?? true)
+              })
+        else { throw RecordingError.invalidRecord }
+        if session.isPaused && session.pausedAt == nil { throw RecordingError.invalidRecord }
     }
 
     static func isFreestyle(_ session: WorkoutSession) -> Bool {
