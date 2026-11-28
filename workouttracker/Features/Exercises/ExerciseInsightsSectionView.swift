@@ -73,7 +73,7 @@ struct ExerciseInsightsSectionView: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .task(id: exerciseId) { await reload() }
+        .task(id: "\(exerciseId.uuidString)-\(trackingStyle.rawValue)") { await reload() }
         .confirmationDialog("Next target", isPresented: $showNextTargetActions, titleVisibility: .visible) {
             if startWorkoutAction != nil {
                 Button(AppFormatting.localized("Start workout and apply target")) {
