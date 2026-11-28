@@ -192,8 +192,13 @@ final class EasyProQuickStartSmokeUITests: XCTestCase {
         XCTAssertTrue(nextSearch.waitForExistence(timeout: 6))
         nextSearch.tap()
         nextSearch.typeText("UITest Row Machine")
-        let nextRow = app.staticTexts["UITest Row Machine"].firstMatch
-        XCTAssertTrue(nextRow.waitForExistence(timeout: 6))
+        let nextPicker = app.el("ExercisePicker.Screen")
+        XCTAssertTrue(nextPicker.waitForExistence(timeout: 6))
+        let nextRow = nextPicker.staticTexts["UITest Row Machine"].firstMatch
+        if !nextRow.waitForExistence(timeout: 6) {
+            attachUITestDebug(app, name: "EasyPro_FreestyleNextCatalogRowMissing")
+        }
+        XCTAssertTrue(nextRow.exists)
         nextRow.tap()
         let startNext = app.el("GymFreestyle.StartSelectedNext")
         XCTAssertTrue(startNext.waitForExistence(timeout: 6))
