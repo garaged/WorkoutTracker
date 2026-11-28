@@ -81,6 +81,81 @@ final class FreestyleWorkoutRecorderTests: XCTestCase {
         XCTAssertEqual(session.exercises.count, 1)
     }
 
+    func testWorkoutPauseResumeAndFinishPreserveExerciseAndWorkoutTime() throws {
+        let store = try container(), context = ModelContext(store)
+        let start = Date(timeIntervalSince1970: 1_000)
+        let recorder = FreestyleWorkoutRecorder()
+        let session = try recorder.start(sessionName: "Freestyle", genericExerciseName: "First", at: start, context: context)
+        let first = try XCTUnwrap(session.exercises.first)
+        try recorder.finish(first, in: session, at: start.addingTimeInterval(45), context: context)
+        let second = try recorder.startNext(catalogExercise: nil, genericExerciseName: "Second",
+                                             in: session, at: start.addingTimeInterval(60), context: context)
+        try recorder.pauseWorkout(session, at: start.addingTimeInterval(80), context: context)
+        XCTAssertEqual(FreestyleWorkoutRecorder.elapsedSeconds(for: second, in: session, at: start.addingTimeInterval(100)), 20)
+        try recorder.resumeWorkout(session, at: start.addingTimeInterval(110), context: context)
+        try recorder.finishWorkout(session, at: start.addingTimeInterval(130), context: context)
+        try recorder.finishWorkout(session, at: start.addingTimeInterval(150), context: context)
+
+        let reopened = ModelContext(store)
+        let saved = try XCTUnwrap(try reopened.fetch(FetchDescriptor<WorkoutSession>()).first)
+        let entries = saved.exercises.sorted { $0.order < $1.order }
+        XCTAssertEqual(saved.status, .completed)
+        XCTAssertEqual(saved.elapsedSeconds(), 100)
+        XCTAssertEqual(saved.endedAt, start.addingTimeInterval(130))
+        XCTAssertEqual(entries.map(\\.exerciseNameSnapshot), ["First", "Second"])
+        XCTAssertEqual(entries.map(\\.actualDurationSeconds), [45, 40])
+        XCTAssertEqual(entries[1].freestyleEndedAt, start.addingTimeInterval(130))
+        XCTAssertTrue(entries.allSatisfy { $0.setLogs.isEmpty && $0.actualDistance == nil })
+    }
+
+    func testFinishWhilePausedDoesNotCountTimeAfterPause() throws {
+        let store = try container(), context = ModelContext(store)
+        let start = Date(timeIntervalSince1970: 2_000)
+        let recorder = FreestyleWorkoutRecorder()
+        let session = try recorder.start(sessionName: "Freestyle", genericExerciseName: "Exercise", at: start, context: context)
+        try recorder.pauseWorkout(session, at: start.addingTimeInterval(20), context: context)
+        try recorder.finishWorkout(session, at: start.addingTimeInterval(80), context: context)
+        let saved = try XCTUnwrap(try ModelContext(store).fetch(FetchDescriptor<WorkoutSession>()).first)
+        XCTAssertEqual(saved.elapsedSeconds(), 20)
+        XCTAssertEqual(saved.exercises.first?.actualDurationSeconds, 20)
+        XCTAssertEqual(saved.status, .completed)
+    }
+
+    func testFinishBetweenExercisesDoesNotCreateAnExtraEntry() throws {
+        let store = try container(), context = ModelContext(store)
+        let start = Date(timeIntervalSince1970: 3_000)
+        let recorder = FreestyleWorkoutRecorder()
+        let session = try recorder.start(sessionName: "Freestyle", genericExerciseName: "Exercise", at: start, context: context)
+        let exercise = try XCTUnwrap(session.exercises.first)
+        try recorder.finish(exercise, in: session, at: start.addingTimeInterval(20), context: context)
+        try recorder.finishWorkout(session, at: start.addingTimeInterval(50), context: context)
+        XCTAssertEqual(session.exercises.count, 1)
+        XCTAssertEqual(exercise.actualDurationSeconds, 20)
+        XCTAssertEqual(session.elapsedSeconds(), 50)
+        XCTAssertEqual(session.status, .completed)
+    }
+
+    func testFailedWorkoutFinishLeavesCommittedSessionAndIntervalRetryable() throws {
+        enum Fault: Error { case disk }
+        let store = try container(), context = ModelContext(store)
+        let start = Date(timeIntervalSince1970: 4_000)
+        let recorder = FreestyleWorkoutRecorder()
+        let session = try recorder.start(sessionName: "Freestyle", genericExerciseName: "Exercise", at: start, context: context)
+        let exercise = try XCTUnwrap(session.exercises.first)
+        let failing = FreestyleWorkoutRecorder(save: { _ in throw Fault.disk })
+        XCTAssertThrowsError(try failing.finishWorkout(session, at: start.addingTimeInterval(30), context: context))
+        XCTAssertTrue(session.isUnfinished)
+        XCTAssertNil(session.endedAt)
+        XCTAssertNil(exercise.freestyleEndedAt)
+        XCTAssertNil(exercise.actualDurationSeconds)
+        XCTAssertFalse(context.hasChanges)
+        let reopened = try XCTUnwrap(try ModelContext(store).fetch(FetchDescriptor<WorkoutSession>()).first)
+        XCTAssertTrue(reopened.isUnfinished)
+        XCTAssertNil(reopened.exercises.first?.freestyleEndedAt)
+        try recorder.finishWorkout(session, at: start.addingTimeInterval(45), context: context)
+        XCTAssertEqual(exercise.actualDurationSeconds, 45)
+    }
+
     func testStartRejectsAnotherActiveWorkoutWithoutCreatingAnything() throws {
         let store = try container(), context = ModelContext(store), active = WorkoutSession()
         context.insert(active); try context.save()

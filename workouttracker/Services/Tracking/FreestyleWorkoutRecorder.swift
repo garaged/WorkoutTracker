@@ -103,6 +103,19 @@ struct FreestyleWorkoutRecorder {
         }
     }
 
+    // Lifecycle contract is deliberately unimplemented until the regression tests pass.
+    func pauseWorkout(_ session: WorkoutSession, at now: Date = Date(), context: ModelContext) throws {
+        throw RecordingError.invalidRecord
+    }
+
+    func resumeWorkout(_ session: WorkoutSession, at now: Date = Date(), context: ModelContext) throws {
+        throw RecordingError.invalidRecord
+    }
+
+    func finishWorkout(_ session: WorkoutSession, at now: Date = Date(), context: ModelContext) throws {
+        throw RecordingError.invalidRecord
+    }
+
     static func isFreestyle(_ session: WorkoutSession) -> Bool {
         session.sourceRoutineId == nil && session.sourceProgramId == nil &&
         !session.exercises.isEmpty && session.exercises.allSatisfy { $0.freestyleStartedAt != nil }
