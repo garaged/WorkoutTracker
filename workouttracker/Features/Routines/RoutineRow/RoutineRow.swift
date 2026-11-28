@@ -8,6 +8,7 @@ import SwiftUI
 
 struct RoutineRow: View {
     let title: String
+    var badgeText: String? = nil
     let onStartNow: () -> Void
     let onScheduleToday: () -> Void
 
@@ -31,6 +32,11 @@ struct RoutineRow: View {
                 Text(String(localized: "routines.row.tap_to_edit"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
+
+                if let badgeText {
+                    StarterBadge(text: badgeText)
+                        .padding(.top, 2)
+                }
             }
 
             Spacer()

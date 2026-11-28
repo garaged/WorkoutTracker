@@ -35,16 +35,10 @@ struct RoutineListItem: View {
     var body: some View {
         RoutineRow(
             title: title,
+            badgeText: badgeText,
             onStartNow: onStartNow,
             onScheduleToday: onScheduleToday
         )
-        .overlay(alignment: .topTrailing) {
-            if let badgeText {
-                StarterBadge(text: badgeText)
-                    .padding(.trailing, 8)
-                    .padding(.top, 6)
-            }
-        }
         .contentShape(Rectangle())
         .onTapGesture(perform: onEdit)
         .accessibilityElement(children: .contain)
