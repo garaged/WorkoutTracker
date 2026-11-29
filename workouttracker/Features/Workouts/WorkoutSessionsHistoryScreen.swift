@@ -16,6 +16,14 @@ struct WorkoutSessionsHistoryScreen: View {
         trackedSessions.filter { $0.lifecycleState == .completed || $0.lifecycleState == .discarded }
     }
 
+    private var completedFreestyleSessions: [WorkoutSession] {
+        sessions.filter { $0.status == .completed && FreestyleWorkoutRecorder.isFreestyle($0) }
+    }
+
+    private var otherSessions: [WorkoutSession] {
+        sessions.filter { !($0.status == .completed && FreestyleWorkoutRecorder.isFreestyle($0)) }
+    }
+
     var body: some View {
         List {
             if sessions.isEmpty && trackedSessions.isEmpty {
@@ -51,10 +59,23 @@ struct WorkoutSessionsHistoryScreen: View {
                     }
                 }
 
-                if !sessions.isEmpty {
+                if !completedFreestyleSessions.isEmpty {
+                    Section(String(localized: "easy.home.freestyle.title", defaultValue: "Gym freestyle")) {
+                        ForEach(completedFreestyleSessions) { session in
+                            NavigationLink {
+                                GymFreestyleSessionScreen(session: session)
+                            } label: {
+                                FreestyleWorkoutHistoryRow(session: session)
+                            }
+                            .accessibilityIdentifier("History.Freestyle.Row")
+                        }
+                    }
+                }
+
+                if !otherSessions.isEmpty {
                     Section(String(localized: "history.section.strength_sessions", defaultValue: "Strength sessions")) {
-                        ForEach(sessions.indices, id: \.self) { idx in
-                            let s = sessions[idx]
+                        ForEach(otherSessions.indices, id: \.self) { idx in
+                            let s = otherSessions[idx]
                             NavigationLink {
                                 WorkoutSessionScreen(session: s)
                             } label: {
@@ -74,5 +95,21 @@ struct WorkoutSessionsHistoryScreen: View {
         }
         .navigationTitle(String(localized: "history.title", defaultValue: "History"))
         .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// Shared by the simple and detailed history screens; duration details live in the summary.
+struct FreestyleWorkoutHistoryRow: View {
+    let session: WorkoutSession
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(String(localized: "easy.home.freestyle.title", defaultValue: "Gym freestyle"))
+                .font(.body.weight(.semibold))
+            Text(session.startedAt.formatted(.dateTime.weekday(.wide).month(.abbreviated).day().hour().minute()))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .padding(.vertical, 2)
     }
 }
