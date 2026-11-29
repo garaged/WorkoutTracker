@@ -327,6 +327,14 @@
         {
           "path": "workouttrackerUITests/EasyProQuickStartSmokeUITests.swift",
           "symbol": "testEasyGymFreestyleStartsUnnamedExercise"
+        },
+        {
+          "path": "workouttrackerUITests/EasyProQuickStartSmokeUITests.swift",
+          "symbol": "testFreestyleWorkoutControlsAndCompletedSummary"
+        },
+        {
+          "path": "workouttrackerUITests/EasyProQuickStartSmokeUITests.swift",
+          "symbol": "testFreestyleCatalogChoiceRequiresExplicitStart"
         }
       ],
       "evidence": []
@@ -583,7 +591,8 @@
         "EP-S31"
       ],
       "implementation_refs": [
-        "workouttracker/Services/Tracking/FreestyleWorkoutRecorder.swift"
+        "workouttracker/Services/Tracking/FreestyleWorkoutRecorder.swift",
+        "workouttracker/Features/EasyMode/EasyHomeScreen.swift"
       ],
       "test_refs": [
         {
@@ -593,6 +602,14 @@
         {
           "path": "workouttrackerTests/Tracking/FreestyleWorkoutRecorderTests.swift",
           "symbol": "testWorkoutPauseResumeAndFinishPreserveExerciseAndWorkoutTime"
+        },
+        {
+          "path": "workouttrackerUITests/EasyProQuickStartSmokeUITests.swift",
+          "symbol": "testFreestyleWorkoutControlsAndCompletedSummary"
+        },
+        {
+          "path": "workouttrackerUITests/EasyProQuickStartSmokeUITests.swift",
+          "symbol": "testFreestyleCatalogChoiceRequiresExplicitStart"
         }
       ],
       "evidence": []
@@ -682,6 +699,14 @@
         {
           "path": "workouttrackerUITests/EasyProQuickStartSmokeUITests.swift",
           "symbol": "testEasyHomeExposesThreeStartsAndLaunchesCardioTimer"
+        },
+        {
+          "path": "workouttrackerUITests/EasyProQuickStartSmokeUITests.swift",
+          "symbol": "testFreestyleWorkoutControlsAndCompletedSummary"
+        },
+        {
+          "path": "workouttrackerUITests/EasyProQuickStartSmokeUITests.swift",
+          "symbol": "testFreestyleCatalogChoiceRequiresExplicitStart"
         }
       ],
       "evidence": []

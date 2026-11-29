@@ -208,6 +208,45 @@ final class EasyProQuickStartSmokeUITests: XCTestCase {
         XCTAssertTrue(app.el("GymFreestyle.FinishExercise").waitForExistence(timeout: 6))
     }
 
+    func testCompletedFreestyleWorkoutAppearsInHistory() {
+        let app = easyApp()
+        app.launch()
+        let gym = app.el("Easy.Home.GymFreestyle")
+        XCTAssertTrue(gym.waitForExistence(timeout: 6))
+        gym.tap()
+        let start = app.el("GymFreestyle.StartUnnamed")
+        XCTAssertTrue(start.waitForExistence(timeout: 4))
+        start.tap()
+        let finish = app.el("GymFreestyle.FinishWorkout")
+        XCTAssertTrue(finish.waitForExistence(timeout: 6))
+        finish.tap()
+        let confirm = app.el("GymFreestyle.ConfirmFinishWorkout")
+        XCTAssertTrue(confirm.waitForExistence(timeout: 4))
+        confirm.tap()
+        let done = app.el("GymFreestyle.SummaryDone")
+        XCTAssertTrue(done.waitForExistence(timeout: 6))
+        done.tap()
+        let back = app.buttons["BackButton"]
+        XCTAssertTrue(back.waitForExistence(timeout: 4))
+        back.tap()
+        let follow = app.el("Easy.Home.FollowWorkout")
+        XCTAssertTrue(follow.waitForExistence(timeout: 6))
+        follow.tap()
+        let history = app.staticTexts["Workout History"].firstMatch
+        XCTAssertTrue(history.waitForExistence(timeout: 6))
+        history.tap()
+
+        let row = app.el("History.Freestyle.Row")
+        if !row.waitForExistence(timeout: 6) {
+            attachUITestDebug(app, name: "EasyPro_FreestyleHistoryMissing")
+        }
+        XCTAssertTrue(row.exists)
+        row.tap()
+        let summary = app.el("GymFreestyle.WorkoutSummary")
+        XCTAssertTrue(summary.waitForExistence(timeout: 6))
+        XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "GymFreestyle.SummaryExercise").count, 1)
+    }
+
     func testEasyTimerPauseResumeAndFinishExposeCommittedState() {
         let app = easyApp()
         app.launch()
