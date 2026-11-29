@@ -71,7 +71,11 @@ struct WorkoutHistoryScreen: View {
         .safeAreaInset(edge: .bottom) { compareBar }
         .sheet(isPresented: $showCompareSheet) { compareSheet }
         .navigationDestination(item: $presentedSession) { s in
-            WorkoutSessionScreen(session: s)
+            if isCompletedFreestyle(s) {
+                GymFreestyleSessionScreen(session: s)
+            } else {
+                WorkoutSessionScreen(session: s)
+            }
         }
         .navigationDestination(item: $pushedExercise) { ex in
             WorkoutHistoryScreen(filter: .exercise(exerciseId: ex.id, exerciseName: ex.name), onOpenSession: onOpenSession)
@@ -336,7 +340,7 @@ struct WorkoutHistoryScreen: View {
                     Image(systemName: selectedIds.contains(s.id) ? "checkmark.circle.fill" : "circle")
                         .foregroundStyle(selectedIds.contains(s.id) ? Color.accentColor : Color.secondary)
 
-                    WorkoutHistoryRow(session: s)
+                    historyRow(s)
                 }
             }
             .buttonStyle(.plain)
@@ -344,10 +348,23 @@ struct WorkoutHistoryScreen: View {
             Button {
                 openSession(s)
             } label: {
-                WorkoutHistoryRow(session: s)
+                historyRow(s)
             }
             .buttonStyle(.plain)
         }
+    }
+
+    @ViewBuilder
+    private func historyRow(_ session: WorkoutSession) -> some View {
+        if isCompletedFreestyle(session) {
+            FreestyleWorkoutHistoryRow(session: session)
+        } else {
+            WorkoutHistoryRow(session: session)
+        }
+    }
+
+    private func isCompletedFreestyle(_ session: WorkoutSession) -> Bool {
+        session.status == .completed && FreestyleWorkoutRecorder.isFreestyle(session)
     }
 
     private func toggleSelection(_ id: UUID) {
@@ -363,7 +380,9 @@ struct WorkoutHistoryScreen: View {
     }
 
     private func openSession(_ s: WorkoutSession) {
-        if let onOpenSession {
+        if isCompletedFreestyle(s) {
+            presentedSession = s
+        } else if let onOpenSession {
             onOpenSession(s)
         } else {
             presentedSession = s

@@ -28,6 +28,28 @@ struct workouttrackerUITestHostApp: App {
             UserDefaults.standard.synchronize()
         }
 
+        // Keep existing UI suites on the Pro shell. Easy-mode suites opt in explicitly.
+        if env["UITESTS"] == "1" {
+            let starterPackKey = "workouttracker.starterPackVersion"
+            let experienceKey = "workouttracker.experiencePreference.v1"
+            if env["UITESTS_EASY_MODE"] == "1" {
+                UserDefaults.standard.removeObject(forKey: starterPackKey)
+                if env["UITESTS_RESET"] == "1" {
+                    UserDefaults.standard.removeObject(forKey: experienceKey)
+                }
+            } else {
+                UserDefaults.standard.set(1, forKey: starterPackKey)
+            }
+
+            if env["UITESTS_RESET"] == "1" {
+                let hasUpgradeEvidence = UserDefaults.standard.object(forKey: starterPackKey) != nil
+                let expectsEasy = env["UITESTS_EASY_MODE"] == "1"
+                if hasUpgradeEvidence == expectsEasy {
+                    fatalError("UITESTS assertion failed: Easy/Pro installation evidence does not match the requested UI-test mode.")
+                }
+            }
+        }
+
         if env["UITESTS"] == "1", env["UITESTS_REST_TIMER_SHORT"] == "1" {
             UserDefaults.standard.set(2, forKey: "prefs.defaultRestSeconds")
             UserDefaults.standard.set(true, forKey: "prefs.autoStartRest")
@@ -50,6 +72,19 @@ struct workouttrackerUITestHostApp: App {
                 if env["UITESTS_SEED"] == "1" {
                     try assertProgramCatalogUITestSeed()
                     try seedCalendarUITestDataIfNeeded(context: context)
+
+                    if env["UITESTS_FREESTYLE_CATALOG"] == "1" {
+                        let name = "UITest Row Machine"
+                        let existing = try context.fetch(FetchDescriptor<Exercise>())
+                        if !existing.contains(where: { $0.name == name && !$0.isArchived }) {
+                            context.insert(Exercise(name: name))
+                            try context.save()
+                        }
+                        let seeded = try context.fetch(FetchDescriptor<Exercise>())
+                        guard seeded.contains(where: { $0.name == name && !$0.isArchived }) else {
+                            fatalError("UITESTS assertion failed: freestyle catalog requires UITest Row Machine.")
+                        }
+                    }
 
                     if env["UITESTS_LINKED_FLOW"] == "1" {
                         try seedLinkedRoutineUITestDataIfNeeded(context: context)
